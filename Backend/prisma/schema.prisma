@@ -1,0 +1,126 @@
+// Prisma schema for ToDo application
+// Database: PostgreSQL 18
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TaskStatus {
+  PENDING
+  COMPLETED
+}
+
+enum ReminderStatus {
+  PENDING
+  SENT
+  CANCELLED
+  FAILED
+}
+
+enum DeliveryMethod {
+  LOCAL
+  REMOTE
+}
+
+// ─── Models ──────────────────────────────────────────────────────────────────
+
+model User {
+  id             String        @id @default(uuid())
+  googleId       String        @unique
+  name           String
+  email          String        @unique
+  profilePicture String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  tasks          Task[]
+  categories     Category[]
+  deviceTokens   DeviceToken[]
+
+  @@map("users")
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  userId    String
+  name      String
+  color     String   @default("#6750A4")
+  icon      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks Task[]
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("categories")
+}
+
+model Task {
+  id          String       @id @default(uuid())
+  userId      String
+  categoryId  String?
+  title       String
+  description String?
+  priority    TaskPriority @default(MEDIUM)
+  status      TaskStatus   @default(PENDING)
+  dueAt       DateTime?
+  completedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  reminders Reminder[]
+
+  @@index([userId, status])
+  @@index([userId, dueAt])
+  @@index([userId, categoryId])
+  @@map("tasks")
+}
+
+model Reminder {
+  id                   String         @id @default(uuid())
+  taskId               String
+  scheduledAt          DateTime
+  status               ReminderStatus @default(PENDING)
+  deliveryMethod       DeliveryMethod @default(LOCAL)
+  localNotificationId  String?
+  sentAt               DateTime?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([status, scheduledAt])
+  @@index([taskId])
+  @@map("reminders")
+}
+
+model DeviceToken {
+  id             String   @id @default(uuid())
+  userId         String
+  expoPushToken  String   @unique
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("device_tokens")
+}

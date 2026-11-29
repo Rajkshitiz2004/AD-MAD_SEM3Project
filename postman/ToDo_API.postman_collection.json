@@ -1,0 +1,319 @@
+{
+  "info": {
+    "_postman_id": "todo-api-collection-v1",
+    "name": "ToDo App API",
+    "description": "Complete REST API collection for the ToDo mobile application. Set the base_url variable to your server address.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:5000/api/v1", "type": "string" },
+    { "key": "token",    "value": "", "type": "string" },
+    { "key": "task_id",  "value": "", "type": "string" },
+    { "key": "category_id", "value": "", "type": "string" },
+    { "key": "reminder_id", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/health",
+            "description": "Verify that the API server is running."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Google Sign-In (POST /auth/google)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/google",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"idToken\": \"<GOOGLE_ID_TOKEN_FROM_DEVICE>\" }"
+            },
+            "description": "Exchange a Google OIDC idToken for an application JWT. The idToken is obtained from @react-native-google-signin/google-signin on device."
+          }
+        },
+        {
+          "name": "Get Current User (GET /auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/auth/me",
+            "description": "Retrieve the authenticated user's profile."
+          }
+        },
+        {
+          "name": "Logout (POST /auth/logout)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/auth/logout",
+            "description": "Invalidate all device tokens for the user and clear the session."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "url": "{{base_url}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"College\", \"color\": \"#0288D1\", \"icon\": \"school\" }"
+            }
+          }
+        },
+        {
+          "name": "List Categories",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/categories"
+          }
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "url": "{{base_url}}/categories/{{category_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"College Projects\", \"color\": \"#1565C0\" }"
+            }
+          }
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/categories/{{category_id}}",
+            "description": "Deletes the category. Associated tasks become uncategorized (categoryId → null)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "Create Task",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "url": "{{base_url}}/tasks",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"title\": \"Submit B.Tech Project\", \"description\": \"Final submission with documentation\", \"categoryId\": \"{{category_id}}\", \"priority\": \"HIGH\", \"dueAt\": \"2026-12-15T17:00:00.000Z\" }"
+            }
+          }
+        },
+        {
+          "name": "List Tasks (all filters)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/tasks?filter=pending&priority=HIGH&search=Project&sortBy=dueAt&sortOrder=asc&page=1&limit=20",
+              "query": [
+                { "key": "filter",    "value": "pending",   "description": "all | pending | completed | today | upcoming | overdue" },
+                { "key": "priority",  "value": "HIGH",      "description": "LOW | MEDIUM | HIGH" },
+                { "key": "search",    "value": "Project",   "description": "Full-text search in title and description" },
+                { "key": "sortBy",    "value": "dueAt",     "description": "createdAt | dueAt | priority | title" },
+                { "key": "sortOrder", "value": "asc",       "description": "asc | desc" },
+                { "key": "page",      "value": "1" },
+                { "key": "limit",     "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Task by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/tasks/{{task_id}}"
+          }
+        },
+        {
+          "name": "Update Task",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "url": "{{base_url}}/tasks/{{task_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"title\": \"Updated Title\", \"priority\": \"MEDIUM\", \"dueAt\": \"2026-12-20T10:00:00.000Z\" }"
+            }
+          }
+        },
+        {
+          "name": "Update Task Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "url": "{{base_url}}/tasks/{{task_id}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"status\": \"COMPLETED\" }",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Toggle between PENDING and COMPLETED. When completing, sets completedAt timestamp and cancels pending reminders."
+          }
+        },
+        {
+          "name": "Delete Task",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/tasks/{{task_id}}",
+            "description": "Permanently deletes a task and all associated reminders (cascade)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/dashboard/stats",
+            "description": "Returns total, completed, pending, overdue, dueToday, upcoming counts, overall completion percentage, and per-category task distribution."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Calendar",
+      "item": [
+        {
+          "name": "Get Calendar Tasks (Month View)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/calendar/tasks?from=2026-12-01T00:00:00.000Z&to=2026-12-31T23:59:59.999Z",
+              "query": [
+                { "key": "from", "value": "2026-12-01T00:00:00.000Z" },
+                { "key": "to",   "value": "2026-12-31T23:59:59.999Z" }
+              ]
+            },
+            "description": "Returns tasks with dueAt within the specified range, plus a grouped object keyed by YYYY-MM-DD for calendar markers."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reminders",
+      "item": [
+        {
+          "name": "Create Reminder for Task",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "url": "{{base_url}}/tasks/{{task_id}}/reminders",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"scheduledAt\": \"2026-12-14T09:00:00.000Z\", \"deliveryMethod\": \"LOCAL\" }"
+            }
+          }
+        },
+        {
+          "name": "Get Reminders for Task",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/tasks/{{task_id}}/reminders"
+          }
+        },
+        {
+          "name": "Update Reminder",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "url": "{{base_url}}/reminders/{{reminder_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"scheduledAt\": \"2026-12-14T10:00:00.000Z\" }"
+            }
+          }
+        },
+        {
+          "name": "Delete Reminder",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/reminders/{{reminder_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Register Device Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "url": "{{base_url}}/notifications/register-device",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"expoPushToken\": \"ExponentPushToken[xxxxxxxxxxxxxxxxxxxx]\" }"
+            }
+          }
+        },
+        {
+          "name": "Remove Device Token",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/notifications/devices/{{device_id}}"
+          }
+        }
+      ]
+    }
+  ]
+}
