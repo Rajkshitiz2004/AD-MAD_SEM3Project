@@ -11,12 +11,19 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "node prisma/seed.js"
   },
-  "keywords": ["todo", "express", "prisma", "postgresql"],
+  "keywords": [
+    "todo",
+    "express",
+    "prisma",
+    "postgresql"
+  ],
   "license": "MIT",
   "dependencies": {
     "@prisma/client": "^6.5.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
+    "expo": "~57.0.34",
+    "expo-dev-client": "~57.0.22",
     "expo-server-sdk": "^3.13.1",
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",

@@ -6,12 +6,6 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": false,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#6750A4"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.todo.app"
@@ -19,7 +13,7 @@
     "android": {
       "package": "com.todo.app",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundColor": "#6750A4"
       },
       "permissions": [
@@ -34,6 +28,15 @@
     },
     "plugins": [
       [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff"
+        }
+      ],
+      [
         "expo-notifications",
         {
           "icon": "./assets/icon.png",
@@ -46,7 +49,14 @@
       ],
       [
         "@react-native-google-signin/google-signin"
-      ]
-    ]
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "8cf1dfd8-d09f-4990-a792-1de71a910535"
+      }
+    }
   }
 }

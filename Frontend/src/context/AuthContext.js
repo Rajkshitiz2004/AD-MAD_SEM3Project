@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import * as SecureStore from 'expo-secure-store';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
 import { authService } from '../services/authService';
 
 const AuthContext = createContext(null);
@@ -39,15 +39,29 @@ export function AuthProvider({ children }) {
   }, []);
 
   const loginWithGoogle = useCallback(async () => {
-    await GoogleSignin.hasPlayServices();
-    const signInResult = await GoogleSignin.signIn();
-    // expo-modules compatible path: idToken lives in data.idToken (SDK v13+)
-    const idToken =
-      signInResult.data?.idToken ||
-      signInResult.idToken;
-    if (!idToken) throw new Error('No idToken returned from Google Sign-In');
+    console.log('[AuthContext] Checking Google Play Services...');
+    await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
 
+    console.log('[AuthContext] Starting GoogleSignin.signIn()...');
+    const signInResult = await GoogleSignin.signIn();
+
+    if (signInResult?.type === 'cancelled') {
+      console.log('[AuthContext] Google Sign-In cancelled by user');
+      const cancelErr = new Error('Sign-in cancelled');
+      cancelErr.code = statusCodes.SIGN_IN_CANCELLED;
+      throw cancelErr;
+    }
+
+    // @react-native-google-signin/google-signin v13+ returns { type: 'success', data: { idToken, user } }
+    const idToken = signInResult?.data?.idToken || signInResult?.idToken;
+    if (!idToken) {
+      console.error('[AuthContext] Google Sign-In succeeded but no idToken was returned. Check webClientId configuration.');
+      throw new Error('No idToken returned from Google Sign-In. Verify EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID.');
+    }
+
+    console.log('[AuthContext] Google idToken received, authenticating with backend...');
     const result = await authService.loginWithGoogle(idToken);
+    console.log('[AuthContext] Backend authentication succeeded for user:', result.user?.email);
     setUser(result.user);
     setToken(result.token);
     return result;

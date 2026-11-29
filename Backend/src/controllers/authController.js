@@ -24,9 +24,15 @@ function generateJWT(userId) {
 async function googleAuth(req, res, next) {
   try {
     const { idToken } = req.body;
-    const payload = await verifyGoogleToken(idToken);
+    if (!config.googleClientId || config.googleClientId.includes('your-google-web-client-id')) {
+      console.error('[AuthController] GOOGLE_CLIENT_ID is not configured on backend');
+      return next(new UnauthorizedError('Backend GOOGLE_CLIENT_ID is not configured'));
+    }
 
+    console.log('[AuthController] Verifying Google idToken...');
+    const payload = await verifyGoogleToken(idToken);
     const { sub: googleId, name, email, picture: profilePicture } = payload;
+    console.log(`[AuthController] Google token verified for ${email}`);
 
     const user = await prisma.user.upsert({
       where:  { googleId },
@@ -35,6 +41,7 @@ async function googleAuth(req, res, next) {
     });
 
     const token = generateJWT(user.id);
+    console.log(`[AuthController] JWT issued for userId=${user.id}`);
 
     return res.status(200).json({
       success: true,
@@ -42,6 +49,7 @@ async function googleAuth(req, res, next) {
       data: { token, user },
     });
   } catch (err) {
+    console.error('[AuthController] Google auth failed:', err.message);
     if (err.message && err.message.toLowerCase().includes('token')) {
       return next(new UnauthorizedError('Invalid Google token'));
     }
